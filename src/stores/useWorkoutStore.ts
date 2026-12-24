@@ -9,9 +9,12 @@ import {
 import { immer } from "zustand/middleware/immer";
 
 import type { Workout } from "@/schemas";
+import type { WorkoutsByDate } from "@/utils/mergeWorkouts";
 
 interface WorkoutState {
-  workouts: Record<string, Workout[]>;
+  workouts: WorkoutsByDate;
+  // Drive content local already includes, stored here so both persist together
+  synced: { fileId: string; workouts: WorkoutsByDate } | null;
 }
 
 interface WorkoutActions {
@@ -28,6 +31,7 @@ const useWorkoutStore = create<WorkoutStore>()(
     immer(
       subscribeWithSelector((set, get) => ({
         workouts: {},
+        synced: null,
         getWorkouts: (date) => get().workouts[date] || [],
         saveWorkout: (date: string, data: Workout) => {
           set((draft) => {

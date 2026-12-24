@@ -3,8 +3,8 @@ import dayjs from "dayjs";
 import useWorkoutStore from "@/stores/useWorkoutStore";
 
 export const toJson = (): void => {
-  const state = useWorkoutStore.getState();
-  const blob = new Blob([JSON.stringify(state, null, 2)], {
+  const { workouts } = useWorkoutStore.getState();
+  const blob = new Blob([JSON.stringify({ workouts }, null, 2)], {
     type: "application/json",
   });
   const url = URL.createObjectURL(blob);
