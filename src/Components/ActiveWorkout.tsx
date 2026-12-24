@@ -19,11 +19,16 @@ const ActiveWorkout: React.FC = () => {
 
   return (
     <Group
+      bg="var(--mantine-color-body)"
       gap={0}
       justify="flex-start"
+      maw="100%"
+      pr="xs"
+      w="fit-content"
       style={{
         flexWrap: "nowrap",
-        width: "100%",
+        borderRadius: "var(--mantine-radius-sm)",
+        boxShadow: "var(--mantine-shadow-md)",
       }}
     >
       <IconGripVertical

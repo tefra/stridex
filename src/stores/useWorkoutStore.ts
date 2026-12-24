@@ -21,6 +21,7 @@ interface WorkoutActions {
   getWorkouts: (date: string) => Workout[];
   saveWorkout: (date: string, workout: Workout) => void;
   deleteWorkout: (date: string, id: string) => void;
+  moveWorkout: (from: string, to: string, id: string) => void;
   reorderWorkouts: (date: string, activeId: string, overId: string) => void;
 }
 
@@ -59,6 +60,20 @@ const useWorkoutStore = create<WorkoutStore>()(
                 delete draft.workouts[date];
               }
             }
+          });
+        },
+        moveWorkout: (from, to, id) => {
+          const workout = get()
+            .getWorkouts(from)
+            .find((w) => w.id === id);
+          if (!workout) return;
+          set((draft) => {
+            // A new id keeps ids unique if a sync later restores the original
+            (draft.workouts[to] ??= []).push({ ...workout, id: uuid7() });
+            draft.workouts[from] = draft.workouts[from].filter(
+              (w) => w.id !== id
+            );
+            if (draft.workouts[from].length === 0) delete draft.workouts[from];
           });
         },
         reorderWorkouts: (date, activeId, overId) =>

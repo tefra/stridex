@@ -1,7 +1,7 @@
-import { useDroppable } from "@dnd-kit/core";
 import {
   ActionIcon,
   Box,
+  Flex,
   Group,
   Paper,
   Text,
@@ -10,8 +10,10 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconPlus } from "@tabler/icons-react";
+import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 
+import DropZone from "@/Components/DropZone";
 import Editor from "@/Components/Editor";
 import Workouts from "@/Components/Workouts";
 
@@ -30,10 +32,8 @@ const Day: React.FC<Props> = ({ date, current }) => {
   const key = date.format("YYYY-MM-DD");
   const dayFormat = useMatches({ base: "ddd D", sm: "D" });
   const isWeekend = date.day() === 0 || date.day() === 6;
-  const { setNodeRef, isOver } = useDroppable({
-    id: key,
-    data: { type: "week" },
-  });
+  const isToday = date.isSame(dayjs(), "day");
+  const weekdayColor = isWeekend ? "red" : "default";
   const handleAddWorkout = () => {
     modals.open({
       title: t("editor.titleNew", { date: key }),
@@ -50,14 +50,12 @@ const Day: React.FC<Props> = ({ date, current }) => {
 
   return (
     <Paper
-      ref={setNodeRef}
       style={{
+        position: "relative",
         opacity: current ? 1 : 0.5,
         display: "flex",
         flexDirection: "column",
-        borderStyle: isOver ? "dashed" : "solid",
-        borderColor: isOver ? "var(--mantine-color-blue-6)" : undefined,
-        transition: "background-color 0.2s, border 0.2s",
+        borderColor: isToday ? "var(--mantine-color-blue-6)" : undefined,
       }}
     >
       <Group gap={0} justify="space-between">
@@ -66,18 +64,23 @@ const Day: React.FC<Props> = ({ date, current }) => {
             <IconPlus />
           </ActionIcon>
         </Tooltip>
-        <Text c={isWeekend ? "red" : "default"} fw={700} size="md">
+        <Text c={isToday ? "blue" : weekdayColor} fw={700} size="md">
           {date.locale(locale).format(dayFormat)}
         </Text>
       </Group>
-      <Box hidden={!isOver} mt="auto" pt="sm">
-        <Text c="blue.2" fw={700} size="md" ta="center">
-          {t("day.dropToCopy")}
-        </Text>
-      </Box>
-      <Box hidden={isOver} mt="auto" pt="sm">
+      <Box mt="auto" pt="sm">
         <Workouts date={key} />
       </Box>
+      <Flex
+        direction={{ base: "row", sm: "column" }}
+        gap={4}
+        inset={4}
+        pos="absolute"
+        style={{ pointerEvents: "none", zIndex: 1 }}
+      >
+        <DropZone action="move" date={key} />
+        <DropZone action="copy" date={key} />
+      </Flex>
     </Paper>
   );
 };

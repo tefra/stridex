@@ -5,6 +5,7 @@ import {
   DndContext,
   DragOverlay,
   MouseSensor,
+  pointerWithin,
   TouchSensor,
   useSensor,
   useSensors,
@@ -31,7 +32,7 @@ import ActiveWorkout from "@/Components/ActiveWorkout";
 import Week from "@/Components/Week";
 import useWorkoutStore from "@/stores/useWorkoutStore";
 
-import type { DragEndEvent } from "@dnd-kit/core";
+import type { CollisionDetection, DragEndEvent } from "@dnd-kit/core";
 import type { Dayjs } from "dayjs";
 import type React from "react";
 
@@ -40,10 +41,29 @@ import type { Workout } from "@/schemas";
 dayjs.extend(weekday);
 dayjs.extend(isoWeek);
 
+const detectCollision: CollisionDetection = (args) => {
+  const { active, droppableContainers } = args;
+  const sourceDate = active.data.current?.date;
+  const otherDays = droppableContainers.filter(
+    ({ data }) =>
+      data.current?.type === "day" && data.current.date !== sourceDate
+  );
+  const sameDayWorkouts = droppableContainers.filter(
+    ({ data }) =>
+      data.current?.type === "workout" && data.current.date === sourceDate
+  );
+
+  const hovered = pointerWithin({ ...args, droppableContainers: otherDays });
+  return hovered.length > 0
+    ? hovered
+    : closestCorners({ ...args, droppableContainers: sameDayWorkouts });
+};
+
 const Month: React.FC = () => {
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const saveWorkout = useWorkoutStore((state) => state.saveWorkout);
+  const moveWorkout = useWorkoutStore((state) => state.moveWorkout);
   const reorderWorkouts = useWorkoutStore((state) => state.reorderWorkouts);
   const sensors = useSensors(useSensor(MouseSensor), useSensor(TouchSensor));
   const [currentDateTime, setCurrentDateTime] = useState<Dayjs>(dayjs());
@@ -51,6 +71,13 @@ const Month: React.FC = () => {
   const year = currentDateTime.year();
   const formattedMonthYear = currentDateTime.locale(locale).format("MMMM YYYY");
   const [monthPickerOpened, monthPicker] = useDisclosure(false);
+
+  const isCurrentMonth = currentDateTime.isSame(dayjs(), "month");
+
+  const goToToday = () => {
+    setCurrentDateTime(dayjs());
+    monthPicker.close();
+  };
 
   const goToPreviousMonth = () => {
     setCurrentDateTime((prev) => prev.subtract(1, "month"));
@@ -97,12 +124,16 @@ const Month: React.FC = () => {
     const sourceDate = active.data.current?.date as string | undefined;
     const sourceId = active.id as string;
     const targetId = over.id as string;
-    const targetType = over.data.current?.type as string | undefined;
+    const target = over.data.current;
 
     if (!sourceWorkout || !sourceDate) return;
 
-    if (targetType === "week") {
-      saveWorkout(targetId, { ...sourceWorkout, id: "" });
+    if (target?.type === "day") {
+      if (target.action === "copy") {
+        saveWorkout(target.date, { ...sourceWorkout, id: "" });
+      } else {
+        moveWorkout(sourceDate, target.date, sourceId);
+      }
     } else {
       reorderWorkouts(sourceDate, sourceId, targetId);
     }
@@ -110,7 +141,7 @@ const Month: React.FC = () => {
 
   return (
     <DndContext
-      collisionDetection={closestCorners}
+      collisionDetection={detectCollision}
       onDragEnd={onDragEnd}
       sensors={sensors}
     >
@@ -122,7 +153,7 @@ const Month: React.FC = () => {
           width="auto"
         >
           <Popover.Target>
-            <Group gap={0} mx="auto" my="xl" w="fit-content">
+            <Group gap={0} mx="auto" my="xl" pos="relative" w="fit-content">
               <Tooltip label={t("nav.previousMonth")} position="bottom">
                 <ActionIcon onClick={goToPreviousMonth}>
                   <IconChevronLeft />
@@ -142,6 +173,18 @@ const Month: React.FC = () => {
                   <IconChevronRight />
                 </ActionIcon>
               </Tooltip>
+              {isCurrentMonth ? null : (
+                <Button
+                  left="100%"
+                  ml="xs"
+                  onClick={goToToday}
+                  pos="absolute"
+                  size="compact-sm"
+                  variant="light"
+                >
+                  {t("nav.today")}
+                </Button>
+              )}
             </Group>
           </Popover.Target>
           <Popover.Dropdown>

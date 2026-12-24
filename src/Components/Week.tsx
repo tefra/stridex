@@ -23,8 +23,16 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
   const average = useWorkoutStore((state) =>
     averageWeeklyDistance(state.workouts, startDay)
   );
-  const delta =
+  const isEmpty = stats.total === 0;
+  const exactDelta =
     average === null ? null : calculatePercentDelta(stats.total, average);
+  const delta = exactDelta === null ? null : Math.round(exactDelta);
+  const formatDelta = () => {
+    if (isEmpty) return "–";
+    if (delta === null) return t("week.na");
+    return `${delta > 0 ? "+" : ""}${delta}%`;
+  };
+  const ratioColor = stats.easyPercent < 80 ? "yellow" : "green";
 
   const summaries = [
     {
@@ -44,8 +52,8 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
     },
     {
       label: t("week.ratio"),
-      value: `${stats.easyPercent.toFixed(0)}/${stats.hardPercent.toFixed(0)}`,
-      color: stats.easyPercent < 80 ? "yellow" : "green",
+      value: isEmpty ? "–" : `${stats.easyPercent}/${stats.hardPercent}`,
+      color: isEmpty ? "dimmed" : ratioColor,
     },
   ];
 
@@ -84,7 +92,7 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
                 {t("week.vsAverage")}:
               </Text>
               <Text c={loadColor(delta)} fw={700} size="sm" ta="left">
-                {delta === null ? t("week.na") : `${delta.toFixed(1)}%`}
+                {formatDelta()}
               </Text>
             </Group>
           </Tooltip>
