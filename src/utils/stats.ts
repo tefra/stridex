@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 import { easyPaces } from "@/schemas";
 
 import type { Dayjs } from "dayjs";
@@ -77,3 +79,21 @@ export const loadColor = (delta: number | null): string => {
   if (delta <= 30) return "yellow";
   return "red";
 };
+
+export const longestRecentRun = (
+  workouts: WorkoutsByDate,
+  date: string
+): number => {
+  const from = dayjs(date).subtract(30, "day").format("YYYY-MM-DD");
+  const distances = Object.entries(workouts)
+    .filter(([day]) => day >= from && day < date)
+    .flatMap(([, dayWorkouts]) =>
+      dayWorkouts.map((workout) => calculateStats([workout]).total)
+    );
+
+  return Math.max(0, ...distances);
+};
+
+// Overuse injuries rose above +10%: https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110
+export const isDistanceSpike = (distance: number, longest: number): boolean =>
+  longest > 0 && Math.round(distance * 1000) > Math.round(longest * 1100);

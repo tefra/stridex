@@ -6,6 +6,7 @@ import { IconGripVertical } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import Editor from "@/Components/Editor";
+import LongRunWarning from "@/Components/LongRunWarning";
 import { paceColors } from "@/schemas";
 import { workoutMainStep, workoutShorthand } from "@/utils/formatting";
 
@@ -84,6 +85,7 @@ const WorkoutItem: React.FC<Props> = ({ date, workout, index }) => {
           {workout.description}
         </Text>
       </Tooltip>
+      <LongRunWarning date={date} workout={workout} />
     </Group>
   );
 };
