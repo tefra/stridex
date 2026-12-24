@@ -33,6 +33,9 @@
     "addWorkout": "Προσθήκη προπόνησης",
     "dropToCopy": "Ρίξτε για αντιγραφή"
   },
+  "workout": {
+    "longRunWarning": "{{distance}}km είναι {{percent}}% περισσότερα από τη μεγαλύτερη προπόνησή σας τις προηγούμενες 30 ημέρες ({{longest}}km)"
+  },
   "week": {
     "summary": "Σύνοψη",
     "total": "Σύνολο",

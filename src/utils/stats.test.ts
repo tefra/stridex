@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   averageWeeklyDistance,
   calculateStats,
+  isDistanceSpike,
   loadColor,
+  longestRecentRun,
 } from "@/utils/stats";
 
 import type { Step, Workout } from "@/schemas";
@@ -116,6 +118,39 @@ describe("averageWeeklyDistance", () => {
 
     expect(averageWeeklyDistance(workouts, dayjs("2026-12-21"))).toBeNull();
     expect(averageWeeklyDistance({}, dayjs("2026-12-21"))).toBeNull();
+  });
+});
+
+describe("longestRecentRun", () => {
+  it("finds the longest run in the previous 30 days", () => {
+    const workouts = {
+      "2026-11-23": [workout({ durationValue: 30 })],
+      "2026-11-24": [workout({ durationValue: 18 })],
+      "2026-12-10": [
+        workout({ durationValue: 8 }),
+        workout({ durationValue: 12 }),
+      ],
+      "2026-12-24": [workout({ durationValue: 25 })],
+      "2026-12-25": [workout({ durationValue: 40 })],
+    };
+
+    expect(longestRecentRun(workouts, "2026-12-24")).toBe(18);
+  });
+
+  it("is zero without recent runs", () => {
+    expect(longestRecentRun({}, "2026-12-24")).toBe(0);
+  });
+});
+
+describe("isDistanceSpike", () => {
+  it.each([
+    [11, 10, false],
+    [7.7, 7, false],
+    [11.1, 10, true],
+    [9, 10, false],
+    [10, 0, false],
+  ])("%s km after %s km is %s", (distance, longest, expected) => {
+    expect(isDistanceSpike(distance, longest)).toBe(expected);
   });
 });
 

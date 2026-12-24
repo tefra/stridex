@@ -33,6 +33,9 @@
     "addWorkout": "Add workout",
     "dropToCopy": "Drop to copy"
   },
+  "workout": {
+    "longRunWarning": "{{distance}}km is {{percent}}% longer than your longest run in the previous 30 days ({{longest}}km)"
+  },
   "week": {
     "summary": "Summary",
     "total": "Total",
