@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import {
   closestCorners,
@@ -33,6 +33,7 @@ import useWorkoutStore from "@/stores/useWorkoutStore";
 
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { Dayjs } from "dayjs";
+import type React from "react";
 
 import type { Workout } from "@/schemas";
 

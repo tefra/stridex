@@ -1,5 +1,3 @@
-import React from "react";
-
 import { Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +6,7 @@ import useStats from "@/hooks/useStats";
 import { calculatePercentDelta } from "@/utils/formatting";
 
 import type { Dayjs } from "dayjs";
+import type React from "react";
 
 interface Props {
   startDay: Dayjs;

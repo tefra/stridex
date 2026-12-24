@@ -1,5 +1,3 @@
-import React from "react";
-
 import { useDroppable } from "@dnd-kit/core";
 import {
   ActionIcon,
@@ -18,6 +16,7 @@ import Editor from "@/Components/Editor";
 import Workouts from "@/Components/Workouts";
 
 import type { Dayjs } from "dayjs";
+import type React from "react";
 
 interface Props {
   date: Dayjs;

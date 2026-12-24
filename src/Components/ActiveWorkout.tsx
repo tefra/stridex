@@ -1,11 +1,11 @@
-import React from "react";
-
 import { useDndContext } from "@dnd-kit/core";
 import { Group, Text } from "@mantine/core";
 import { IconGripVertical } from "@tabler/icons-react";
 
 import { paceColors } from "@/schemas";
 import { workoutMainStep } from "@/utils/formatting";
+
+import type React from "react";
 
 import type { Workout } from "@/schemas";
 

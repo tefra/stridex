@@ -1,10 +1,10 @@
-import React from "react";
-
 import { ActionIcon, Menu } from "@mantine/core";
 import { IconLanguage } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import { supportedLanguages } from "@/i18n";
+
+import type React from "react";
 
 const LanguageSwitcher: React.FC = () => {
   const { i18n } = useTranslation();

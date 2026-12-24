@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 import { Anchor, Container, Divider, Text } from "@mantine/core";
 import { DatesProvider } from "@mantine/dates";
@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import Header from "@/Components/header/Header";
 import Month from "@/Components/Month";
 import useAutoSync from "@/hooks/useAutoSync";
+
+import type React from "react";
 
 const App: React.FC = () => {
   const { i18n, t } = useTranslation();

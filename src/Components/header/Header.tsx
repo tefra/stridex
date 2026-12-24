@@ -1,5 +1,3 @@
-import React from "react";
-
 import { Container, Group, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +6,8 @@ import GithubLink from "@/Components/header/GithubLink";
 import LanguageSwitcher from "@/Components/header/LanguageSwitcher";
 import SyncMenu from "@/Components/header/SyncMenu";
 import ThemeToggle from "@/Components/header/ThemeToggle";
+
+import type React from "react";
 
 const Header: React.FC = () => {
   const { t } = useTranslation();

@@ -1,5 +1,3 @@
-import React from "react";
-
 import { SortableContext } from "@dnd-kit/sortable";
 import { Stack } from "@mantine/core";
 import { IconZzz } from "@tabler/icons-react";
@@ -7,6 +5,8 @@ import { useShallow } from "zustand/react/shallow";
 
 import WorkoutItem from "@/Components/Workout";
 import useWorkoutStore from "@/stores/useWorkoutStore";
+
+import type React from "react";
 
 interface WorkoutsProps {
   date: string;
