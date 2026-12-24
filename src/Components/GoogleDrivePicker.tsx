@@ -1,5 +1,3 @@
-import React from "react";
-
 import {
   DrivePicker,
   DrivePickerDocsView,
@@ -8,6 +6,8 @@ import { useShallow } from "zustand/react/shallow";
 
 import { GOOGLE_APP_ID, GOOGLE_CLIENT_ID } from "@/config";
 import useAutoSyncStore from "@/stores/useAutoSyncStore";
+
+import type React from "react";
 
 interface Props {
   onClose: () => void;

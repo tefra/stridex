@@ -1,5 +1,3 @@
-import React from "react";
-
 import {
   ActionIcon,
   Button,
@@ -26,6 +24,8 @@ import { StepSchema, WorkoutSchema } from "@/schemas";
 import useWorkoutStore from "@/stores/useWorkoutStore";
 import { stepShorthand, workoutMainStep } from "@/utils/formatting";
 import { formatDurationDisplay, parseDurationInput } from "@/utils/time";
+
+import type React from "react";
 
 import type { Workout } from "@/schemas";
 

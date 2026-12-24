@@ -1,5 +1,3 @@
-import React from "react";
-
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Group, Text, Tooltip } from "@mantine/core";
@@ -10,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import Editor from "@/Components/Editor";
 import { paceColors } from "@/schemas";
 import { workoutMainStep, workoutShorthand } from "@/utils/formatting";
+
+import type React from "react";
 
 import type { Workout } from "@/schemas";
 
