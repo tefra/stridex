@@ -61,9 +61,3 @@ export const easyPaces = new Set<Step["pace"]>([
   "base",
   "cooldown",
 ]);
-export const hardPaces = new Set<Step["pace"]>([
-  "tempo",
-  "subthreshold",
-  "threshold",
-  "sprint",
-]);
