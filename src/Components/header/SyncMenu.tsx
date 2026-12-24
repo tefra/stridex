@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 
 import GoogleDrivePicker from "@/Components/GoogleDrivePicker";
+import ReconnectPrompt from "@/Components/header/ReconnectPrompt";
 import useAutoSyncStore from "@/stores/useAutoSyncStore";
 
 const SyncMenu: React.FC = () => {
@@ -51,6 +52,8 @@ const SyncMenu: React.FC = () => {
     },
   });
 
+  const reconnect = () => login({ hint: user?.email });
+
   const { start: startInterval, stop: stopInterval } = useInterval(
     validateToken,
     10 * 60 * 1000
@@ -79,7 +82,7 @@ const SyncMenu: React.FC = () => {
       key: "drive.refresh",
       enabled: !hasToken && hasFile,
       leftSection: <IconRefresh />,
-      onClick: () => login(),
+      onClick: reconnect,
     },
     {
       key: "drive.pickFileToSync",
@@ -122,6 +125,13 @@ const SyncMenu: React.FC = () => {
             ))}
         </Menu.Dropdown>
       </Menu>
+      {!hasToken && hasFile ? (
+        <ReconnectPrompt
+          name={user?.name}
+          onReconnect={reconnect}
+          picture={user?.picture}
+        />
+      ) : null}
       {pickerOpened ? <GoogleDrivePicker onClose={closePicker} /> : null}
     </React.Fragment>
   );

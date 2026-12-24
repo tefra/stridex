@@ -24,7 +24,10 @@
     "signIn": "Sign-in with Google",
     "refresh": "Refresh sign-in",
     "signOut": "Sign-out",
-    "pickFileToSync": "Pick file to sync"
+    "pickFileToSync": "Pick file to sync",
+    "paused": "Drive sync is paused",
+    "continueAs": "Continue as {{name}}",
+    "reconnect": "Reconnect"
   },
   "day": {
     "addWorkout": "Add workout",
