@@ -1,9 +1,11 @@
-import { Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Group, Paper, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import Day from "@/Components/Day";
 import useStats from "@/hooks/useStats";
+import useWorkoutStore from "@/stores/useWorkoutStore";
 import { calculatePercentDelta } from "@/utils/formatting";
+import { averageWeeklyDistance, loadColor } from "@/utils/stats";
 
 import type { Dayjs } from "dayjs";
 import type React from "react";
@@ -18,11 +20,11 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
   const { t } = useTranslation();
   const days = Array.from({ length: 7 }, (_, i) => startDay.add(i, "day"));
   const stats = useStats(days);
-  const previousWeekDays = Array.from({ length: 7 }, (_, i) =>
-    startDay.subtract(1, "week").add(i, "day")
+  const average = useWorkoutStore((state) =>
+    averageWeeklyDistance(state.workouts, startDay)
   );
-  const previousStats = useStats(previousWeekDays);
-  const delta = calculatePercentDelta(stats.total, previousStats.total);
+  const delta =
+    average === null ? null : calculatePercentDelta(stats.total, average);
 
   const summaries = [
     {
@@ -44,11 +46,6 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
       label: t("week.ratio"),
       value: `${stats.easyPercent.toFixed(0)}/${stats.hardPercent.toFixed(0)}`,
       color: stats.easyPercent < 80 ? "yellow" : "green",
-    },
-    {
-      label: t("week.delta"),
-      value: delta === null ? t("week.na") : `${delta.toFixed(1)}%`,
-      color: delta === null || delta > 0 ? "lime" : "red",
     },
   ];
 
@@ -81,6 +78,16 @@ const Week: React.FC<Props> = ({ startDay, year, month }) => {
               </Text>
             </Group>
           ))}
+          <Tooltip label={t("week.vsAverageHint")}>
+            <Group gap={4} justify="space-between">
+              <Text fw={600} size="sm" ta="right">
+                {t("week.vsAverage")}:
+              </Text>
+              <Text c={loadColor(delta)} fw={700} size="sm" ta="left">
+                {delta === null ? t("week.na") : `${delta.toFixed(1)}%`}
+              </Text>
+            </Group>
+          </Tooltip>
         </Stack>
       </Paper>
     </SimpleGrid>

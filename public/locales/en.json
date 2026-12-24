@@ -39,7 +39,8 @@
     "easy": "Easy",
     "hard": "Hard",
     "ratio": "Ratio",
-    "delta": "Delta",
+    "vsAverage": "Vs avg",
+    "vsAverageHint": "Compared with the average of the previous 4 weeks",
     "na": "N/A"
   },
   "editor": {
