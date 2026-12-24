@@ -7,20 +7,22 @@ import useAutoSyncStore from "@/stores/useAutoSyncStore";
 import useWorkoutStore from "@/stores/useWorkoutStore";
 
 const useAutoSync = (): void => {
-  const { authToken, fileId, loadFile, updateFile } = useAutoSyncStore(
+  const { authToken, fileId, sync } = useAutoSyncStore(
     useShallow((state) => ({
       authToken: state.authToken,
       fileId: state.fileId,
-      loadFile: state.loadFile,
-      updateFile: state.updateFile,
+      sync: state.sync,
     }))
   );
 
   useEffect(() => {
-    if (authToken && fileId) {
-      loadFile();
-    }
-  }, [authToken, fileId, loadFile]);
+    if (!authToken || !fileId) return undefined;
+
+    sync();
+    return useWorkoutStore.persist.onFinishHydration(() => {
+      sync();
+    });
+  }, [authToken, fileId, sync]);
 
   useEffect(() => {
     if (!authToken || !fileId) return undefined;
@@ -28,12 +30,11 @@ const useAutoSync = (): void => {
     return useWorkoutStore.subscribe(
       (state) => state.workouts,
       () => {
-        const { loading } = useAutoSyncStore.getState();
-        if (!loading) updateFile().catch(console.error);
+        sync();
       },
       { equalityFn: shallow }
     );
-  }, [authToken, fileId, updateFile]);
+  }, [authToken, fileId, sync]);
 };
 
 export default useAutoSync;

@@ -2,6 +2,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import useWorkoutStore from "@/stores/useWorkoutStore";
+import { isEqual, mergeWorkouts } from "@/utils/mergeWorkouts";
+
+import type { WorkoutsByDate } from "@/utils/mergeWorkouts";
 
 interface User {
   picture: string;
@@ -13,18 +16,84 @@ interface DriveSyncState {
   authToken: string | null;
   fileId: string | null;
   user: User | null;
-  loading: boolean;
   setUser: (user: User) => void;
   setAuthToken: (token: string | null) => void;
   setFileId: (id: string | null) => void;
-  setLoading: (value: boolean) => void;
   disconnect: () => void;
   createFile: (parent: string) => Promise<void>;
   loadUser: () => Promise<void>;
-  loadFile: () => Promise<void>;
-  updateFile: () => Promise<void>;
+  sync: () => Promise<void>;
   validateToken: () => Promise<boolean>;
 }
+
+let syncing = false;
+let syncRequested = false;
+
+const handleFailure = async (
+  res: Response,
+  { setFileId, setAuthToken }: DriveSyncState
+) => {
+  if (res.status === 404) {
+    setFileId(null);
+    console.error("Remote file not found");
+  } else if (res.status === 401 || res.status === 403) {
+    setAuthToken(null);
+    console.error("Invalid token");
+  } else {
+    console.error("Sync failed:", await res.text());
+  }
+};
+
+const parseRemote = (text: string): WorkoutsByDate => {
+  const { workouts } = JSON.parse(text) as { workouts?: WorkoutsByDate };
+  if (!workouts) throw new Error("Not a StrideX file");
+  return workouts;
+};
+
+const syncOnce = async (get: () => DriveSyncState) => {
+  const { authToken, fileId } = get();
+  // Before hydration, local looks empty and would merge as deleted
+  if (!authToken || !fileId || !useWorkoutStore.persist.hasHydrated()) return;
+
+  const headers = { Authorization: `Bearer ${authToken}` };
+  const download = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+    { headers, cache: "no-store" }
+  );
+  if (!download.ok) {
+    await handleFailure(download, get());
+    return;
+  }
+
+  const text = await download.text();
+  // A file we just created is empty until the first upload
+  const remote = text ? parseRemote(text) : null;
+  const { workouts: local, synced } = useWorkoutStore.getState();
+  let merged = local;
+  if (remote) {
+    const base = synced?.fileId === fileId ? synced.workouts : local;
+    merged = mergeWorkouts(base, local, remote);
+    useWorkoutStore.setState({
+      workouts: isEqual(merged, local) ? local : merged,
+      synced: { fileId, workouts: remote },
+    });
+    if (isEqual(merged, remote)) return;
+  }
+
+  const upload = await fetch(
+    `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
+    {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ workouts: merged }, null, 2),
+    }
+  );
+  if (!upload.ok) {
+    await handleFailure(upload, get());
+    return;
+  }
+  useWorkoutStore.setState({ synced: { fileId, workouts: merged } });
+};
 
 const useAutoSyncStore = create<DriveSyncState>()(
   persist(
@@ -32,8 +101,6 @@ const useAutoSyncStore = create<DriveSyncState>()(
       user: null,
       authToken: null,
       fileId: null,
-      loading: false,
-      setLoading: (value: boolean) => set({ loading: value }),
       disconnect: () => set({ user: null, authToken: null, fileId: null }),
       setUser: (user: User) => set({ user }),
       setAuthToken: (token) => set({ authToken: token }),
@@ -86,77 +153,22 @@ const useAutoSyncStore = create<DriveSyncState>()(
           console.error("Load user failed:", error);
         }
       },
-      loadFile: async () => {
-        const { authToken, fileId, setLoading } = get();
-        if (!authToken || !fileId) return;
+      sync: async () => {
+        syncRequested = true;
+        if (syncing) return;
 
+        syncing = true;
         try {
-          setLoading(true);
-          const res = await fetch(
-            `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-            {
-              headers: { Authorization: `Bearer ${authToken}` },
-            }
-          );
-
-          if (res.ok) {
-            try {
-              const remoteData = await res.json();
-              useWorkoutStore.setState({
-                workouts: remoteData?.workouts,
-              });
-              console.log("Loaded remote data");
-            } catch {
-              await get().updateFile();
-            }
-          } else if (res.status === 404) {
-            get().setFileId(null);
-            console.error("Remote file not found");
-          } else if (res.status === 401 || res.status === 403) {
-            get().setAuthToken(null);
-            console.error("Invalid token");
-          } else {
-            console.error("Load file failed:", await res.text());
+          while (syncRequested) {
+            syncRequested = false;
+            // Each pass must see the result of the previous one
+            // eslint-disable-next-line no-await-in-loop
+            await syncOnce(get);
           }
         } catch (error) {
-          console.error("Load file failed:", error);
+          console.error("Sync failed:", error);
         } finally {
-          setLoading(false);
-        }
-      },
-      updateFile: async () => {
-        const { authToken, fileId } = get();
-        if (!authToken || !fileId) return;
-
-        console.log("Updating remote file");
-        const data = useWorkoutStore.getState();
-        const blob = new Blob([JSON.stringify(data, null, 2)], {
-          type: "application/json",
-        });
-
-        try {
-          const res = await fetch(
-            `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
-            {
-              method: "PATCH",
-              headers: {
-                Authorization: `Bearer ${authToken}`,
-                "Content-Type": "application/json",
-              },
-              body: blob,
-            }
-          );
-          if (res.status === 404) {
-            get().setFileId(null);
-            console.log("Remote file not found");
-          } else if (res.status === 401 || res.status === 403) {
-            get().setAuthToken(null);
-            console.error("Invalid token");
-          } else if (!res.ok) {
-            console.log("Update file failed:", await res.text());
-          }
-        } catch (error) {
-          console.error("Fetch failed:", error);
+          syncing = false;
         }
       },
       validateToken: async () => {
